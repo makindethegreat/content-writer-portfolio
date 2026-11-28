@@ -39,7 +39,21 @@ export default defineType({
     defineField({name:'coverImage',type:'image',group:'content',options:{hotspot:true},fields:[{name:'alt',type:'string',title:'Alternative text',validation:r=>r.required()}]}),
     defineField({name:'featuredImageUrl',type:'string',title:'Legacy featured image URL',group:'content'}),
     defineField({name:'markdownBody',type:'text',title:'Markdown body (legacy import)',group:'content',rows:20,description:'Used for migrated Markdown posts. Portable Text body takes precedence.'}),
-    defineField({name:'category',type:'string',group:'content',options:{list:['Content Strategy','SEO','AI Search','B2B SaaS','Research','Opinion']},validation:r=>r.required()}),
+    defineField({
+      name:'category',
+      title:'Editorial category',
+      type:'string',
+      group:'content',
+      description:'Choose the primary category. This controls the category filter shown on the Vevnit blog.',
+      options:{list:[
+        {title:'Tools',value:'Tools'},
+        {title:'Content Strategy',value:'Content Strategy'},
+        {title:'Case Studies',value:'Case Studies'},
+        {title:'Agencies',value:'Agencies'},
+        {title:'Original Research',value:'Original Research'}
+      ],layout:'dropdown'},
+      validation:r=>r.required().custom(value => ['Tools','Content Strategy','Case Studies','Agencies','Original Research'].includes(value) ? true : 'Select one of the five Vevnit editorial categories.')
+    }),
     defineField({name:'funnelStage',type:'string',title:'Buyer journey stage',group:'content',initialValue:'tofu',description:'Controls the sticky CTA displayed on this article.',options:{list:[{title:'TOFU — Awareness',value:'tofu'},{title:'MOFU — Consideration',value:'mofu'},{title:'BOFU — Decision',value:'bofu'}]},validation:r=>r.required()}),
     defineField({name:'tags',type:'array',group:'content',of:[{type:'string'}]}),
     defineField({name:'publishedAt',type:'datetime',group:'seo',validation:r=>r.required()}),
