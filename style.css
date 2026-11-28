@@ -6169,3 +6169,53 @@ body.about-page .art-section:not(#faq) {
 .cms-article-cta__secondary:hover{color:#C95F3C!important;}
 @media(max-width:640px){.cms-article-cta{min-height:0;margin:38px 0;padding:24px 20px;border-radius:2px;}.cms-article-cta__geometry{right:-22%;top:auto;bottom:-15%;width:82%;height:65%;opacity:.48;}.cms-article-cta__content{width:100%;}.cms-article-cta__eyebrow{margin-bottom:17px;font-size:.6rem;}.cms-article-cta__headline{max-width:19ch;font-size:clamp(1.55rem,7vw,2rem);}.cms-article-cta__description{max-width:42ch;font-size:.9rem;}.cms-article-cta__actions{align-items:flex-start;flex-direction:column;gap:16px;margin-top:22px;}.cms-article-cta__button{width:100%;}}
 @media(prefers-reduced-motion:reduce){.cms-article-cta__button{transition:none;}}
+
+
+/* Homepage growth CTA — original Canva artwork with accessible link overlays */
+.homepage-growth-cta{
+  padding:clamp(56px,8vw,112px) max(5%,calc((100% - 1200px)/2));
+  background:#F3EFE0;
+}
+.homepage-growth-cta__artwork{
+  position:relative;
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+  aspect-ratio:3 / 1;
+  overflow:hidden;
+}
+.homepage-growth-cta__artwork img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.homepage-growth-cta__link{
+  position:absolute;
+  display:block;
+  z-index:1;
+  border-radius:0;
+  outline-offset:4px;
+}
+.homepage-growth-cta__link--primary{
+  left:2.2%;
+  top:72.2%;
+  width:30%;
+  height:20%;
+}
+.homepage-growth-cta__link--secondary{
+  left:36.7%;
+  top:72.2%;
+  width:16%;
+  height:20%;
+}
+.homepage-growth-cta__link:focus-visible{
+  outline:3px solid #D4311D;
+}
+@media(max-width:600px){
+  .homepage-growth-cta{padding:42px 16px}
+  .homepage-growth-cta__artwork{aspect-ratio:3 / 1}
+}
+@media(prefers-reduced-motion:reduce){
+  .homepage-growth-cta__link{transition:none}
+}
