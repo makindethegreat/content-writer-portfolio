@@ -58,7 +58,7 @@ export default defineType({
     defineField({name:'tags',type:'array',group:'content',of:[{type:'string'}]}),
     defineField({name:'publishedAt',type:'datetime',group:'seo',validation:r=>r.required()}),
     defineField({name:'author',type:'string',group:'content',initialValue:'Makinde'}),
-    defineField({name:'body',title:'Article body',group:'content',type:'array',of:[
+    defineField({name:'body',title:'Article body',description:'Build articles using text, images, tables, callouts, videos, social embeds and CTA blocks. For social posts, use the Social post embed block and paste a public post URL — do not paste iframe HTML.',group:'content',type:'array',of:[
       textBlock,
       {type:'image',options:{hotspot:true},fields:[{name:'alt',type:'string',title:'Alternative text',validation:r=>r.required()},{name:'caption',type:'string',title:'Caption'}]},
       {type:'object',name:'callout',title:'Callout / Note',fields:[{name:'tone',type:'string',options:{list:[{title:'Note',value:'note'},{title:'Important',value:'important'},{title:'Warning',value:'warning'}]},initialValue:'note'},{name:'title',type:'string'},{name:'text',type:'text',rows:4,validation:r=>r.required()}]},
