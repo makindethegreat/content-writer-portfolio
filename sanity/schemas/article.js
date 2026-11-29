@@ -64,6 +64,12 @@ export default defineType({
       {type:'object',name:'callout',title:'Callout / Note',fields:[{name:'tone',type:'string',options:{list:[{title:'Note',value:'note'},{title:'Important',value:'important'},{title:'Warning',value:'warning'}]},initialValue:'note'},{name:'title',type:'string'},{name:'text',type:'text',rows:4,validation:r=>r.required()}]},
       {type:'object',name:'tableBlock',title:'Table',fields:[{name:'caption',type:'string'},{name:'rows',type:'array',of:[{type:'object',name:'tableRow',fields:[{name:'cells',type:'array',of:[{type:'string'}]}]}],validation:r=>r.required().min(1)}]},
       {type:'object',name:'embed',title:'Embed (YouTube / Vimeo)',fields:[{name:'url',type:'url',validation:r=>r.required()},{name:'caption',type:'string'}]},
+      {type:'object',name:'socialEmbed',title:'Social post embed',description:'Paste a public post URL from X, Instagram, TikTok or LinkedIn. The post must be publicly viewable and embedding must be enabled by the platform.',fields:[
+        {name:'platform',type:'string',title:'Platform',options:{list:[{title:'X',value:'x'},{title:'Instagram',value:'instagram'},{title:'TikTok',value:'tiktok'},{title:'LinkedIn',value:'linkedin'}]},validation:r=>r.required()},
+        {name:'url',type:'url',title:'Post URL',validation:r=>r.required()},
+        {name:'caption',type:'string',title:'Caption / context'},
+        {name:'displayMode',type:'string',title:'Display',initialValue:'embed',options:{list:[{title:'Embedded post',value:'embed'},{title:'Link card',value:'link'}]}}
+      ]},
       {type:'object',name:'ctaBlock',title:'Call to action',fields:[{name:'eyebrow',type:'string'},{name:'title',type:'string',validation:r=>r.required()},{name:'text',type:'text',rows:3},{name:'buttonLabel',type:'string',validation:r=>r.required()},{name:'buttonUrl',type:'url',validation:r=>r.required()}]},
       {type:'object',name:'codeBlock',title:'Code block',fields:[{name:'language',type:'string'},{name:'code',type:'text',rows:12,validation:r=>r.required()}]}
     ]}),
