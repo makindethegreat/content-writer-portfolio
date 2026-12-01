@@ -125,6 +125,19 @@
       overflow-wrap: break-word;
     }
 
+    .cms-article-grid { display:grid; grid-template-columns:minmax(0, 700px) minmax(180px, 220px); gap:clamp(32px, 5vw, 72px); align-items:start; justify-content:center; width:min(100%, 1040px); margin:0 auto; }
+    .cms-article-grid .cms-prose { margin:0; }
+    .article-toc { position:sticky; top:112px; max-height:calc(100vh - 140px); overflow-y:auto; padding:8px 0 20px 18px; border-left:1px solid var(--article-rule); color:var(--article-muted); scrollbar-width:thin; }
+    .article-toc__eyebrow { margin:0 0 16px; color:#8A6A59; font-size:10px; letter-spacing:.14em; text-transform:uppercase; }
+    .article-toc__toggle { display:none; }
+    .article-toc__list { margin:0; padding:0; list-style:none; }
+    .article-toc__item { margin:0 0 10px; padding:0; font-size:12px; line-height:1.45; }
+    .article-toc__item--h3 { padding-left:12px; font-size:11px; }
+    .article-toc__item a { color:inherit; text-decoration:none; transition:color .18s ease; }
+    .article-toc__item a:hover, .article-toc__item a.is-active { color:var(--article-accent); }
+    .article-toc__item a.is-active { font-weight:600; }
+    .cms-prose h2, .cms-prose h3 { scroll-margin-top:110px; }
+
     .cms-prose > :first-child {
       margin-top: 0;
     }
@@ -374,6 +387,19 @@
       text-decoration: none;
     }
 
+    @media (max-width: 900px) {
+      .cms-article-grid { grid-template-columns:minmax(0, 700px); }
+      .article-toc { position:relative; top:auto; order:-1; max-height:none; margin:0 auto 26px; padding:0; border:1px solid var(--article-rule); width:100%; }
+      .article-toc__eyebrow { display:none; }
+      .article-toc__toggle { display:flex; width:100%; align-items:center; justify-content:space-between; gap:16px; padding:13px 15px; border:0; background:transparent; color:var(--article-ink); text-align:left; font:inherit; font-size:13px; cursor:pointer; }
+      .article-toc__chevron { width:8px; height:8px; border-right:1px solid currentColor; border-bottom:1px solid currentColor; transform:rotate(45deg); transition:transform .2s ease; }
+      .article-toc.is-open .article-toc__chevron { transform:rotate(225deg); }
+      .article-toc__list { display:none; max-height:45vh; overflow:auto; padding:0 15px 12px; }
+      .article-toc.is-open .article-toc__list { display:block; }
+      .article-toc__item { margin:0; padding:8px 0; border-top:1px solid rgba(215,206,188,.65); font-size:12px; }
+      .article-toc__item--h3 { padding-left:14px; }
+    }
+
     @media (max-width: 640px) {
       .cms-article {
         padding: 32px 20px 72px;
@@ -459,7 +485,10 @@
       <h1>{{ title }}</h1>
       <p class="cms-article-excerpt">{{ excerpt }}</p>
       {% if featuredImage %}<img class="cms-featured-image" src="{{ featuredImage }}" alt="{{ featuredImageAlt or (title + " featured image") }}" loading="lazy">{% endif %}
-      <div class="cms-prose">{{ content | safe }}</div>
+      <div class="cms-article-grid">
+        <div class="cms-prose">{{ content | addHeadingIds | safe }}</div>
+        {{ content | addHeadingIds | renderTableOfContents | safe }}
+      </div>
       {% include "article-cta.njk" %}
       <footer class="cms-article-footer"><a href="{{ '/blog/' | url }}">← Back to all articles</a></footer>
     </article>
