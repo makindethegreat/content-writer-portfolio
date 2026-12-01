@@ -75,3 +75,47 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isDismissed()) { window.addEventListener("scroll",onScroll,{passive:true}); onScroll(); }
   }
 });
+document.addEventListener('DOMContentLoaded', () => {
+  const toc = document.querySelector('[data-article-toc]');
+  const prose = document.querySelector('.cms-prose');
+  if (!toc || !prose) return;
+  const links = [...toc.querySelectorAll('[data-toc-link]')];
+  const targets = links.map(link => document.getElementById(link.dataset.tocLink)).filter(Boolean);
+  const toggle = toc.querySelector('.article-toc__toggle');
+  const current = toc.querySelector('.article-toc__current');
+  const setActive = id => {
+    let activeLink = null;
+    links.forEach(link => {
+      const active = link.dataset.tocLink === id;
+      link.classList.toggle('is-active', active);
+      if (active) activeLink = link;
+    });
+    if (activeLink && current) current.textContent = activeLink.textContent.trim();
+  };
+  if (toggle) toggle.addEventListener('click', () => {
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    toc.classList.toggle('is-open', !expanded);
+  });
+  links.forEach(link => link.addEventListener('click', event => {
+    const target = document.getElementById(link.dataset.tocLink);
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+    if (window.history && window.history.replaceState) window.history.replaceState(null, '', '#' + encodeURIComponent(target.id));
+    setActive(target.id);
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    toc.classList.remove('is-open');
+  }));
+  if ('IntersectionObserver' in window && targets.length) {
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length) setActive(visible[0].target.id);
+    }, {rootMargin:'-18% 0px -68% 0px', threshold:0});
+    targets.forEach(target => observer.observe(target));
+  }
+  if (targets.length) {
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    setActive(targets.some(target => target.id === hash) ? hash : targets[0].id);
+  }
+});
