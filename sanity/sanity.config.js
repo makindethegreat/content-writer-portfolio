@@ -1,3 +1,4 @@
+import {createElement, Fragment} from 'react'
 import {defineConfig} from 'sanity'
 import {deskTool} from 'sanity/desk'
 import {visionTool} from '@sanity/vision'
@@ -5,11 +6,11 @@ import {richTablePlugin, RichTablePastePlugin} from 'sanity-plugin-rich-table'
 import {schemaTypes} from './schemas'
 
 function PortableTextPlugins(props) {
-  return (
-    <>
-      {props.renderDefault(props)}
-      <RichTablePastePlugin />
-    </>
+  return createElement(
+    Fragment,
+    null,
+    props.renderDefault(props),
+    createElement(RichTablePastePlugin),
   )
 }
 
