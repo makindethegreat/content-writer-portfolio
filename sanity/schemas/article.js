@@ -65,8 +65,8 @@ export default defineType({
       {
         type: 'object',
         name: 'tableBlock',
-        title: 'Table',
-        description: 'Create a structured table. The first row is used as the column header row; add one row for each subsequent record.',
+        title: 'Legacy table (existing content)',
+        description: 'Older table format retained for existing articles. Use the new Table block for new content.',
         fields: [
           defineField({
             name: 'caption',
@@ -127,6 +127,7 @@ export default defineType({
         {name:'displayMode',type:'string',title:'Display',initialValue:'embed',options:{list:[{title:'Embedded post',value:'embed'},{title:'Link card',value:'link'}]}}
       ]},
       {type:'object',name:'ctaBlock',title:'Call to action',fields:[{name:'eyebrow',type:'string'},{name:'title',type:'string',validation:r=>r.required()},{name:'text',type:'text',rows:3},{name:'buttonLabel',type:'string',validation:r=>r.required()},{name:'buttonUrl',type:'url',validation:r=>r.required()}]},
+      {type:'richTableBlock', name:'richTableBlock', title:'Table', description:'Insert a table or paste a table copied from Google Docs, Sheets, Excel, or a web page.'},
       {type:'object',name:'codeBlock',title:'Code block',fields:[{name:'language',type:'string'},{name:'code',type:'text',rows:12,validation:r=>r.required()}]}
     ]}),
     defineField({name:'relatedCaseStudies',type:'array',group:'content',of:[{type:'reference',to:[{type:'caseStudy'}]}]}),
