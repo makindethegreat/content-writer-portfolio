@@ -65,8 +65,8 @@ export default defineType({
       {
         type: 'object',
         name: 'tableBlock',
-        title: 'Table',
-        description: 'Create a structured table. The first row is used as the column header row; add one row for each subsequent record.',
+        title: 'Legacy table (existing content)',
+        description: 'Older table format retained for existing articles. Use the new Table block for new content.',
         fields: [
           defineField({
             name: 'caption',
