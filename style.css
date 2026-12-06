@@ -6222,3 +6222,45 @@ body.about-page .art-section:not(#faq) {
   .vevnit-home .vevnit-sticky-cta__home-artwork{aspect-ratio:3 / 1}
   .vevnit-home .vevnit-sticky-cta__close{right:5px;top:5px}
 }
+
+
+/* Sanity Portable Text tables */
+.cms-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 2rem 0;
+  border: 1px solid var(--color-border, #e5e1d8);
+  border-radius: 12px;
+  background: var(--color-surface, #fff);
+  -webkit-overflow-scrolling: touch;
+}
+.cms-table-wrap:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.cms-table-wrap table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.cms-table-wrap caption {
+  padding: 1rem 1.1rem;
+  text-align: left;
+  font-weight: 600;
+}
+.cms-table-wrap th,
+.cms-table-wrap td {
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--color-border, #e5e1d8);
+  vertical-align: top;
+  line-height: 1.55;
+}
+.cms-table-wrap thead th {
+  background: var(--color-surface-alt, #f3efe7);
+  font-weight: 600;
+}
+.cms-table-wrap tbody tr:last-child th,
+.cms-table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
