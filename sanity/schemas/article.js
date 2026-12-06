@@ -62,7 +62,63 @@ export default defineType({
       textBlock,
       {type:'image',options:{hotspot:true},fields:[{name:'alt',type:'string',title:'Alternative text',validation:r=>r.required()},{name:'caption',type:'string',title:'Caption'}]},
       {type:'object',name:'callout',title:'Callout / Note',fields:[{name:'tone',type:'string',options:{list:[{title:'Note',value:'note'},{title:'Important',value:'important'},{title:'Warning',value:'warning'}]},initialValue:'note'},{name:'title',type:'string'},{name:'text',type:'text',rows:4,validation:r=>r.required()}]},
-      {type:'object',name:'tableBlock',title:'Table',fields:[{name:'caption',type:'string'},{name:'rows',type:'array',of:[{type:'object',name:'tableRow',fields:[{name:'cells',type:'array',of:[{type:'string'}]}]}],validation:r=>r.required().min(1)}]},
+      {
+        type: 'object',
+        name: 'tableBlock',
+        title: 'Table',
+        description: 'Create a structured table. The first row is used as the column header row; add one row for each subsequent record.',
+        fields: [
+          defineField({
+            name: 'caption',
+            title: 'Table caption',
+            type: 'string',
+            description: 'Optional short description displayed above the table.'
+          }),
+          defineField({
+            name: 'rows',
+            title: 'Table rows',
+            type: 'array',
+            of: [
+              defineType({
+                name: 'tableRow',
+                title: 'Table row',
+                type: 'object',
+                fields: [
+                  defineField({
+                    name: 'cells',
+                    title: 'Cells',
+                    type: 'array',
+                    of: [{type: 'string'}],
+                    description: 'Enter each cell in column order. The first row supplies the column headings.',
+                    validation: rule => rule.required().min(1)
+                  })
+                ],
+                preview: {
+                  select: {cells: 'cells'},
+                  prepare: ({cells = []}) => ({
+                    title: cells.filter(Boolean).join(' | ') || 'Empty row',
+                    subtitle: `${cells.length} column${cells.length === 1 ? '' : 's'}`
+                  })
+                }
+              })
+            ],
+            validation: rule => rule.required().min(2).custom(rows => {
+              if (!Array.isArray(rows) || rows.length < 2) return 'Add a header row and at least one data row.'
+              const widths = rows.map(row => Array.isArray(row?.cells) ? row.cells.length : 0)
+              if (widths.some(width => width === 0)) return 'Every row must contain at least one cell.'
+              if (new Set(widths).size > 1) return 'Every row must have the same number of cells.'
+              return true
+            })
+          })
+        ],
+        preview: {
+          select: {caption: 'caption', rows: 'rows'},
+          prepare: ({caption, rows = []}) => ({
+            title: caption || 'Table',
+            subtitle: `${rows.length} row${rows.length === 1 ? '' : 's'}`
+          })
+        }
+      },
       {type:'object',name:'embed',title:'Embed (YouTube / Vimeo)',fields:[{name:'url',type:'url',validation:r=>r.required()},{name:'caption',type:'string'}]},
       {type:'object',name:'socialEmbed',title:'Social post embed',description:'Paste a public post URL from X, Instagram, TikTok or LinkedIn. The post must be publicly viewable and embedding must be enabled by the platform.',fields:[
         {name:'platform',type:'string',title:'Platform',options:{list:[{title:'X',value:'x'},{title:'Instagram',value:'instagram'},{title:'TikTok',value:'tiktok'},{title:'LinkedIn',value:'linkedin'}]},validation:r=>r.required()},
