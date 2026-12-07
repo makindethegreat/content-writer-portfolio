@@ -1,30 +1,41 @@
 document.addEventListener("DOMContentLoaded", () => {
   // Open off-domain web links in a separate tab without changing internal navigation.
-  // Same-site subdomains are treated as internal; mailto:, tel:, and hash links are untouched.
+  // Apply this both to links already in the document and links inserted later by CMS content.
   const siteHost = window.location.hostname.replace(/^www\./i, "");
-  document.querySelectorAll('a[href]').forEach(link => {
-    const rawHref = link.getAttribute("href");
-    if (!rawHref || rawHref.startsWith("#")) return;
-
+  const prepareExternalLink = link => {
+    if (!link || !link.hasAttribute("href")) return;
     let destination;
     try {
-      destination = new URL(rawHref, window.location.href);
+      destination = new URL(link.getAttribute("href"), window.location.href);
     } catch (_) {
       return;
     }
 
     if (!["http:", "https:"].includes(destination.protocol)) return;
-
     const destinationHost = destination.hostname.replace(/^www\./i, "");
     const isSameSite = destinationHost === siteHost || destinationHost.endsWith("." + siteHost);
     if (!isSameSite) {
       link.setAttribute("target", "_blank");
-      const relValues = new Set((link.getAttribute("rel") || "").split(" ").filter(Boolean));
+      const relValues = new Set((link.getAttribute("rel") || "").split(/\\s+/).filter(Boolean));
       relValues.add("noopener");
       relValues.add("noreferrer");
       link.setAttribute("rel", Array.from(relValues).join(" "));
     }
-  });
+  };
+
+  // Initial pass covers server-rendered article links.
+  document.querySelectorAll("a[href]").forEach(prepareExternalLink);
+
+  // Delegated capture handles dynamically inserted CMS links and overrides target changes
+  // made by other click handlers before the browser performs the link's default action.
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (link) prepareExternalLink(link);
+  }, true);
+  document.addEventListener("auxclick", event => {
+    const link = event.target.closest("a[href]");
+    if (link) prepareExternalLink(link);
+  }, true);
 
   const toggle = document.querySelector(".menu-toggle");
   const menu = document.querySelector("#primary-menu");
