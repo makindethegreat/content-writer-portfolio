@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   // Open off-domain web links in a separate tab without changing internal navigation.
   // Same-site subdomains are treated as internal; mailto:, tel:, and hash links are untouched.
-  const siteHost = window.location.hostname.replace(/^www\\./i, "");
+  const siteHost = window.location.hostname.replace(/^www\./i, "");
   document.querySelectorAll('a[href]').forEach(link => {
     const rawHref = link.getAttribute("href");
     if (!rawHref || rawHref.startsWith("#")) return;
@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!["http:", "https:"].includes(destination.protocol)) return;
 
-    const destinationHost = destination.hostname.replace(/^www\\./i, "");
+    const destinationHost = destination.hostname.replace(/^www\./i, "");
     const isSameSite = destinationHost === siteHost || destinationHost.endsWith("." + siteHost);
     if (!isSameSite) {
       link.setAttribute("target", "_blank");
