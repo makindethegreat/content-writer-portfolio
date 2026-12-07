@@ -36,7 +36,7 @@ module.exports = function (eleventyConfig) {
   // Sanity's legacy Markdown field can contain newline escapes as literal text
   // (\\n) instead of actual line breaks. Decode those before Markdown parsing.
   // Accept one or two backslashes to cover both common import/serialization forms.
-  const normalizeEscapedNewlines = value => String(value ?? '').replace(/\\n/g, '\n');
+  const normalizeEscapedNewlines = value => String(value ?? '').replace(/\\{1,2}n/g, '\n');
   eleventyConfig.addFilter("renderMarkdown", value => markdown.render(normalizeEscapedNewlines(value)));
   eleventyConfig.addFilter("portableText", renderPortableText);
 
