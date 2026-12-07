@@ -19,6 +19,24 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("Makinde.jpg");
   eleventyConfig.addPassthroughCopy("404.html");
 
+  // Apply the Vevnit favicon set to every generated HTML document.
+  // A transform is used because the site has several standalone page templates.
+  eleventyConfig.addTransform("site-favicons", function (content) {
+    if (!this.page.outputPath || !this.page.outputPath.endsWith(".html")) return content;
+    const faviconMarkup = [
+      '<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261207">',
+      '<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png?v=20261207">',
+      '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261207">'
+    ].join("\\n  ");
+    if (/<head(?:\\s[^>]*)?>/i.test(content)) {
+      // Remove existing Vevnit favicon declarations first to avoid duplicates.
+      content = content.replace(/\\s*<link[^>]+(?:rel=["'](?:icon|apple-touch-icon)["'])[^>]*href=["'][^"']*\\/(?:favicon\\.svg|favicon\\.png|apple-touch-icon\\.png)[^"']*["'][^>]*>/gi, "");
+      return content.replace(/<head(?:\\s[^>]*)?>/i, match => match + "\\n  " + faviconMarkup);
+    }
+    return content;
+  });
+
+
   eleventyConfig.addFilter("renderMarkdown", value => markdown.render(String(value || '')));
   eleventyConfig.addFilter("portableText", renderPortableText);
 
