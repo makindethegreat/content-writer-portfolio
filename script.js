@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const isSameSite = destinationHost === siteHost || destinationHost.endsWith("." + siteHost);
     if (!isSameSite) {
       link.setAttribute("target", "_blank");
-      const relValues = new Set((link.getAttribute("rel") || "").split(/\\s+/).filter(Boolean));
+      const relValues = new Set((link.getAttribute("rel") || "").split(/\s+/).filter(Boolean));
       relValues.add("noopener");
       relValues.add("noreferrer");
       link.setAttribute("rel", Array.from(relValues).join(" "));
