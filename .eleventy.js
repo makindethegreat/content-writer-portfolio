@@ -1,5 +1,6 @@
 const {fetchSanityData} = require('./lib/sanity')
 const {renderPortableText} = require('./lib/portable-text')
+const {addHeadingIds, renderTableOfContents} = require('./lib/article-toc')
 const MarkdownIt = require('markdown-it')
 const markdown = new MarkdownIt({html: false, linkify: true, typographer: true})
 
@@ -39,6 +40,8 @@ module.exports = function (eleventyConfig) {
   const normalizeEscapedNewlines = value => String(value ?? '').replace(/\\{1,2}n/g, '\n');
   eleventyConfig.addFilter("renderMarkdown", value => markdown.render(normalizeEscapedNewlines(value)));
   eleventyConfig.addFilter("portableText", renderPortableText);
+  eleventyConfig.addFilter("addHeadingIds", addHeadingIds);
+  eleventyConfig.addFilter("renderTableOfContents", renderTableOfContents);
 
   eleventyConfig.addFilter("date", (value, format) => {
     const date = value instanceof Date ? value : new Date(value);
