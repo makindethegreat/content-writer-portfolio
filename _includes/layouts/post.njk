@@ -45,7 +45,7 @@
     }
 
     .cms-article-inner {
-      width: min(100%, 880px);
+      width: min(100%, 1080px);
       margin: 0 auto;
     }
 
@@ -123,6 +123,113 @@
       font-size: clamp(1rem, 1.15vw, 1.075rem);
       line-height: 1.82;
       overflow-wrap: break-word;
+    }
+
+
+    /* Article outline: scoped to article pages only. */
+    .cms-article-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 700px) minmax(190px, 230px);
+      gap: clamp(32px, 4.5vw, 64px);
+      align-items: start;
+      justify-content: center;
+      width: min(100%, 1000px);
+      margin: 0 auto;
+    }
+
+    .cms-article-grid .cms-prose { margin: 0; }
+    .article-toc {
+      position: sticky;
+      top: 112px;
+      min-width: 0;
+      max-height: calc(100vh - 136px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #B7AA94 transparent;
+      padding: 8px 0 16px 18px;
+      border-left: 1px solid var(--article-rule);
+      color: var(--article-muted);
+    }
+
+    .article-toc__panel { min-width: 0; }
+    .article-toc__title {
+      margin: 0 0 18px;
+      color: var(--article-ink);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -.01em;
+    }
+
+    .article-toc__list {
+      display: block;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .article-toc__item {
+      margin: 0 0 11px;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .article-toc__item--h3 {
+      padding-left: 12px;
+      font-size: 11px;
+    }
+
+    .article-toc__item a {
+      color: inherit;
+      text-decoration: none;
+      transition: color .18s ease;
+    }
+
+    .article-toc__item a:hover,
+    .article-toc__item a.is-active {
+      color: var(--article-accent);
+    }
+
+    .article-toc__item a.is-active { font-weight: 600; }
+    .cms-prose h2,
+    .cms-prose h3 { scroll-margin-top: 112px; }
+
+    @media (max-width: 980px) {
+      .cms-article-inner { width: min(100%, 820px); }
+      .cms-article-grid {
+        grid-template-columns: minmax(0, 700px);
+        gap: 0;
+        width: min(100%, 700px);
+      }
+
+      .article-toc {
+        position: relative;
+        top: auto;
+        max-height: min(42vh, 320px);
+        margin: 0 0 28px;
+        padding: 14px 16px;
+        border: 1px solid var(--article-rule);
+        background: rgba(231, 223, 206, .38);
+      }
+
+      .article-toc__title { margin-bottom: 12px; }
+      .article-toc__list { max-height: calc(min(42vh, 320px) - 54px); overflow-y: auto; }
+      .article-toc__item { margin-bottom: 8px; font-size: 12px; }
+      .article-toc__item--h3 { padding-left: 14px; font-size: 11px; }
+    }
+
+    @media (max-width: 640px) {
+      .article-toc {
+        max-height: min(38vh, 260px);
+        margin-bottom: 24px;
+        padding: 12px 14px;
+      }
+
+      .article-toc__list { max-height: calc(min(38vh, 260px) - 48px); }
+      .article-toc__title { font-size: 13px; }
+      .article-toc__item { line-height: 1.45; }
     }
 
     .cms-prose > :first-child {
@@ -459,11 +566,16 @@
       <h1>{{ title }}</h1>
       <p class="cms-article-excerpt">{{ excerpt }}</p>
       {% if featuredImage %}<img class="cms-featured-image" src="{{ featuredImage }}" alt="{{ featuredImageAlt or (title + " featured image") }}" loading="lazy">{% endif %}
-      <div class="cms-prose">{{ content | safe }}</div>
+      {% set articleContent = content | addHeadingIds %}
+      <div class="cms-article-grid">
+        <div class="cms-prose">{{ articleContent | safe }}</div>
+        {{ articleContent | renderTableOfContents | safe }}
+      </div>
       {% include "article-cta.njk" %}
       <footer class="cms-article-footer"><a href="{{ '/blog/' | url }}">← Back to all articles</a></footer>
     </article>
   </main>
   <script src="/script.js?v=external-links-20261207"></script>
+  <script src="/assets/js/article-toc.js?v=20261210" defer></script>
 </body>
 </html>
