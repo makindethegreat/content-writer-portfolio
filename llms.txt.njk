@@ -1,0 +1,33 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+# Vevnit
+
+> Vevnit is a content marketing studio helping B2B SaaS companies turn content into measurable business growth. Its work covers content strategy, editorial and thought leadership, search visibility (SEO, AEO and GEO), and content distribution.
+
+Vevnit publishes practical guidance, original research and case studies on B2B SaaS content marketing, buyer-focused content, search and discoverability.
+
+## Primary Pages
+
+- [Home](https://vevnit.com/): Vevnit's content marketing studio homepage.
+- [About Vevnit](https://vevnit.com/about/): Background, positioning and approach.
+- [Work with Vevnit](https://vevnit.com/work-with-me/): Services and ways to engage.
+- [Blog](https://vevnit.com/blog/): Articles, research and practical guidance.
+- [Case Studies](https://vevnit.com/case-studies/): Selected work and project evidence.
+- [XML Sitemap](https://vevnit.com/sitemap.xml): Discoverable site URLs.
+
+## Blog
+
+{% for post in collections.allBlogPosts | sort(false, false, 'date') %}
+{% set postUrl = post.url %}
+{% if postUrl %}
+- [{{ post.title | replace("\n", " ") }}](https://vevnit.com{{ postUrl }}){% if post.excerpt %}: {{ post.excerpt | replace("\n", " ") | replace("\r", " ") }}{% endif %}
+{% endif %}
+{% endfor %}
+
+## How to Use This File
+
+This file is a concise, human-readable guide to selected Vevnit website content. Follow the linked pages for the canonical and most complete information. The XML sitemap provides the broader URL inventory.
+
+Content is generated from the website's published blog collection during each Eleventy build. Draft articles are excluded by the existing publishing data pipeline.
