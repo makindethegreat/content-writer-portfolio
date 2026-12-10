@@ -42,6 +42,14 @@ jobs:
           grep -q "Error — page not found" _site/404.html
           echo "Custom 404 page is present in the Pages artifact."
 
+      - name: Verify generated llms.txt
+        run: |
+          test -s _site/llms.txt
+          grep -q "^# Vevnit" _site/llms.txt
+          grep -q "^## Blog" _site/llms.txt
+          grep -q "https://vevnit.com/blog/" _site/llms.txt
+          echo "Generated llms.txt is present and includes the blog index."
+
       - name: Upload Pages artifact
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action == 'sanity-publish')
         uses: actions/upload-pages-artifact@v3
