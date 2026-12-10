@@ -1,0 +1,32 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+# Vevnit
+
+> Vevnit is a content marketing studio helping B2B SaaS companies turn content into measurable business growth. Its work focuses on BOFU-led content systems, content strategy, editorial and thought leadership, search visibility (SEO, AEO and GEO), and content distribution.
+
+Vevnit publishes practical guidance, original research and case studies on B2B SaaS content marketing, buyer-focused content, search and discoverability.
+
+## Primary Pages
+
+- [Home](https://vevnit.com/): Vevnit's content marketing studio homepage.
+- [About](https://vevnit.com/about/): Meet Makinde and learn about Vevnit's approach to building content systems for B2B SaaS teams.
+- [Work with Vevnit](https://vevnit.com/work-with-me/): Ways to engage Vevnit for focused BOFU content projects or a broader content system.
+- [Blog](https://vevnit.com/blog/): Articles, research and practical guidance.
+- [Case Studies](https://vevnit.com/case-studies/): Selected work and project evidence.
+- [XML Sitemap](https://vevnit.com/sitemap.xml): Broader inventory of canonical website URLs.
+
+## Blog
+
+{% for post in collections.allBlogPosts %}
+{% if post.url %}
+- [{{ post.title | replace("\n", " ") }}](https://vevnit.com{{ post.url }}){% if post.excerpt %}: {{ post.excerpt | replace("\n", " ") | replace("\r", " ") }}{% endif %}
+{% endif %}
+{% endfor %}
+
+## How to Use This File
+
+This file is a concise, human-readable guide to selected Vevnit website content. Follow the linked pages for canonical and complete information. The XML sitemap provides the broader URL inventory.
+
+The blog index is generated from Vevnit's existing combined Eleventy collection of published local Markdown posts and published Sanity articles during each build. Draft Sanity articles are excluded by the existing content query.
