@@ -7,7 +7,7 @@ function base64url(buffer) {
 
 async function verifySignature(body, signature, secret) {
   if (!signature || !secret) return false
-  const match = signature.match(/t=(\\d+),v1=([A-Za-z0-9_-]+)/)
+  const match = signature.match(/t=(\d+),v1=([A-Za-z0-9_-]+)/)
   if (!match) return false
   const [, timestamp, supplied] = match
   const key = await crypto.subtle.importKey(
