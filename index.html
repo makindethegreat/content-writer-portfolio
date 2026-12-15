@@ -56,7 +56,7 @@
       <div class="hero-content">
         <h1 id="hero-heading">
           Be the answer when<br class="hero-title-break"> your buyers ask
-          <span class="hero-dynamic-slot" aria-label="Google, ChatGPT, Perplexity, Gemini and Claude">
+          <span class="hero-dynamic-slot">
             <span class="hero-dynamic-sizer" aria-hidden="true">Perplexity</span>
             <span class="hero-dynamic-content">
               <span class="hero-dynamic-word" aria-hidden="true">Google</span>
@@ -261,7 +261,6 @@
                 word.textContent = target.slice(0, ++position);
                 window.setTimeout(write, typeDelay);
               } else {
-                slot.setAttribute('aria-label', target);
                 window.setTimeout(typeNext, pauseAfterType);
               }
             };
