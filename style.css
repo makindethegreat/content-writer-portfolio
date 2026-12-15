@@ -6264,3 +6264,40 @@ body.about-page .art-section:not(#faq) {
 .cms-table-wrap tbody tr:last-child td {
   border-bottom: 0;
 }
+
+/* Vevnit homepage accessibility refinements — WCAG AA contrast */
+.vevnit-home .hero-actions .button-dark {
+  background: #A94F34;
+  border-color: #A94F34;
+  color: #F3EFE0 !important;
+}
+
+.vevnit-home .hero-actions .button-dark:hover {
+  background: #8F422D;
+  border-color: #8F422D;
+}
+
+.vevnit-home .nav-cta:hover,
+.vevnit-home .site-nav ul a.nav-cta:hover {
+  background: #A94F34 !important;
+  border-color: #A94F34 !important;
+  color: #FFFFFF !important;
+}
+
+.vevnit-home .card-number,
+.vevnit-home .results-grid strong,
+.vevnit-home .service-card > a,
+.vevnit-home .service-card > a:hover {
+  color: #8F422D;
+}
+
+.vevnit-home .work-meta {
+  color: #E8A58F;
+}
+
+.vevnit-home a:focus-visible,
+.vevnit-home button:focus-visible {
+  outline: 3px solid #E8A58F;
+  outline-offset: 4px;
+}
+
