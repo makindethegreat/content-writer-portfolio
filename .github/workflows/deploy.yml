@@ -160,7 +160,7 @@ jobs:
         run: npm run export:markdown --prefix sanity
 
   deploy:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action == 'sanity-publish')
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'repository_dispatch' && github.event.action == 'sanity-publish')
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
