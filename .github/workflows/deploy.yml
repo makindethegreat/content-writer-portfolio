@@ -62,6 +62,37 @@ jobs:
           console.log('Sanity article detail page and blog archive both verified.');
           NODE
 
+      - name: Notify publishing failure
+        if: failure() && github.event_name == 'repository_dispatch' && github.event.action == 'sanity-publish'
+        env:
+          ALERT_WEBHOOK: ${{ secrets.PUBLISH_FAILURE_WEBHOOK }}
+          DOC_ID: ${{ github.event.client_payload.documentId }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -n "$ALERT_WEBHOOK" ]; then
+            node <<'NODE'
+            const payload = {
+              text: `Vevnit publishing failed. Document: ${process.env.DOC_ID || 'unknown'}. Run: ${process.env.RUN_URL}`,
+              content: `Vevnit publishing failed. Document: ${process.env.DOC_ID || 'unknown'}. Run: ${process.env.RUN_URL}`,
+            };
+            fetch(process.env.ALERT_WEBHOOK, {
+              method: 'POST',
+              headers: {'content-type': 'application/json'},
+              body: JSON.stringify(payload),
+            }).then(async response => {
+              if (!response.ok) {
+                console.error(`Failure notification rejected: HTTP ${response.status}`);
+                process.exitCode = 1;
+              }
+            }).catch(error => {
+              console.error('Failure notification failed:', error.message);
+              process.exitCode = 1;
+            });
+            NODE
+          else
+            echo "::warning::PUBLISH_FAILURE_WEBHOOK is not configured. Add it as a GitHub Actions secret to receive publish failure notifications."
+          fi
+
       - name: Verify custom 404 page is included
         run: |
           test -s _site/404.html
