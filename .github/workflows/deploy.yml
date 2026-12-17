@@ -36,6 +36,32 @@ jobs:
       - name: Build the website
         run: npm run build
 
+      - name: Verify Sanity article generation
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const slug = 'best-b2b-saas-bofu-content-writers';
+          const articlePath = path.join('_site', 'blog', slug, 'index.html');
+          const archivePath = path.join('_site', 'blog', 'index.html');
+
+          if (!fs.existsSync(articlePath)) {
+            throw new Error(`Sanity article was not generated: ${articlePath}`);
+          }
+          const article = fs.readFileSync(articlePath, 'utf8');
+          if (!article.includes('8 Best Writers for B2B SaaS Bottom-of-Funnel Content (2027)')) {
+            throw new Error('Generated article is missing its expected title.');
+          }
+          if (!fs.existsSync(archivePath)) {
+            throw new Error('Blog archive was not generated.');
+          }
+          const archive = fs.readFileSync(archivePath, 'utf8');
+          if (!archive.includes('8 Best Writers for B2B SaaS Bottom-of-Funnel Content (2027)')) {
+            throw new Error('Published Sanity article is missing from the blog archive.');
+          }
+          console.log('Sanity article detail page and blog archive both verified.');
+          NODE
+
       - name: Verify custom 404 page is included
         run: |
           test -s _site/404.html
