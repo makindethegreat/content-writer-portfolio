@@ -6,6 +6,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '*/15 * * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [sanity-publish]
@@ -36,30 +38,50 @@ jobs:
       - name: Build the website
         run: npm run build
 
-      - name: Verify Sanity article generation
+      - name: Verify published Sanity article generation
+        env:
+          SANITY_DOCUMENT_ID: ${{ github.event.client_payload.documentId }}
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
-          const slug = 'best-b2b-saas-bofu-content-writers';
-          const articlePath = path.join('_site', 'blog', slug, 'index.html');
-          const archivePath = path.join('_site', 'blog', 'index.html');
+          const {fetchSanityData} = require('./lib/sanity');
 
-          if (!fs.existsSync(articlePath)) {
-            throw new Error(`Sanity article was not generated: ${articlePath}`);
-          }
-          const article = fs.readFileSync(articlePath, 'utf8');
-          if (!article.includes('8 Best Writers for B2B SaaS Bottom-of-Funnel Content (2027)')) {
-            throw new Error('Generated article is missing its expected title.');
-          }
-          if (!fs.existsSync(archivePath)) {
-            throw new Error('Blog archive was not generated.');
-          }
-          const archive = fs.readFileSync(archivePath, 'utf8');
-          if (!archive.includes('8 Best Writers for B2B SaaS Bottom-of-Funnel Content (2027)')) {
-            throw new Error('Published Sanity article is missing from the blog archive.');
-          }
-          console.log('Sanity article detail page and blog archive both verified.');
+          (async () => {
+            const data = await fetchSanityData();
+            const documentId = process.env.SANITY_DOCUMENT_ID;
+            const article = documentId
+              ? data.articles.find(item => item._id === documentId)
+              : data.articles[0];
+
+            if (!article) {
+              throw new Error(documentId
+                ? `Published Sanity document ${documentId} is missing from the production query result.`
+                : 'No published Sanity articles are available to verify.');
+            }
+
+            const articlePath = path.join('_site', 'blog', article.slug, 'index.html');
+            const archivePath = path.join('_site', 'blog', 'index.html');
+
+            if (!fs.existsSync(articlePath)) {
+              throw new Error(`Sanity article route was not generated: ${articlePath}`);
+            }
+            const generatedArticle = fs.readFileSync(articlePath, 'utf8');
+            if (!generatedArticle.includes(article.title)) {
+              throw new Error(`Generated article page is missing its title: ${article.title}`);
+            }
+            if (!fs.existsSync(archivePath)) {
+              throw new Error('Blog archive was not generated.');
+            }
+            const archive = fs.readFileSync(archivePath, 'utf8');
+            if (!archive.includes(article.title)) {
+              throw new Error(`Published article is missing from the blog archive: ${article.title}`);
+            }
+            console.log(`Verified Sanity article "${article.title}" in its detail page and blog archive.`);
+          })().catch(error => {
+            console.error(error);
+            process.exitCode = 1;
+          });
           NODE
 
       - name: Verify custom 404 page is included
@@ -77,14 +99,14 @@ jobs:
           echo "Generated llms.txt is present and includes the blog index."
 
       - name: Upload Pages artifact
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action == 'sanity-publish')
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'repository_dispatch' && github.event.action == 'sanity-publish')
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   build-failure-notification:
-    if: failure() && github.event_name == 'repository_dispatch' && github.event.action == 'sanity-publish'
-    needs: [build]
+    if: failure() && (github.event_name == 'schedule' || (github.event_name == 'repository_dispatch' && github.event.action == 'sanity-publish'))
+    needs: [build, deploy]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -92,6 +114,7 @@ jobs:
         env:
           ALERT_WEBHOOK: ${{ secrets.PUBLISH_FAILURE_WEBHOOK }}
           DOC_ID: ${{ github.event.client_payload.documentId }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -z "$ALERT_WEBHOOK" ]; then
@@ -100,8 +123,8 @@ jobs:
           fi
           node <<'NODE'
           const payload = {
-            text: `Vevnit publishing failed. Document: ${process.env.DOC_ID || 'unknown'}. Run: ${process.env.RUN_URL}`,
-            content: `Vevnit publishing failed. Document: ${process.env.DOC_ID || 'unknown'}. Run: ${process.env.RUN_URL}`,
+            text: `Vevnit publishing failed. Event: ${process.env.GITHUB_EVENT_NAME}. Document: ${process.env.DOC_ID || 'not specified'}. Run: ${process.env.RUN_URL}`,
+            content: `Vevnit publishing failed. Event: ${process.env.GITHUB_EVENT_NAME}. Document: ${process.env.DOC_ID || 'not specified'}. Run: ${process.env.RUN_URL}`,
           };
           fetch(process.env.ALERT_WEBHOOK, {
             method: 'POST',
