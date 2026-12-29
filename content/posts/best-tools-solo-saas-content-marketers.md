@@ -1,5 +1,6 @@
 ---
 title: Best Tools for Solo SaaS Content Marketers to Scale Output (2027)
+seoTitle: Best Tools for Solo SaaS Content Marketers
 slug: best-tools-solo-saas-content-marketers
 date: 2026-11-18
 category: Tool guides
