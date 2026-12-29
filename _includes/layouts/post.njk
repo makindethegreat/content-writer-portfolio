@@ -20,7 +20,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ seoTitle or title }} | Vevnit</title>
   <meta name="description" content="{{ seoDescription or excerpt }}">
-  <meta name="theme-color" content="#F3EFE0">\n  <meta property="og:type" content="article">\n  <meta property="og:title" content="{{ seoTitle or title }}">\n  <meta property="og:description" content="{{ seoDescription or excerpt }}">\n  {% if featuredImage %}<meta property="og:image" content="{{ featuredImage }}">{% endif %}
+  <meta name="theme-color" content="#F3EFE0">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ seoTitle or title }}">
+  <meta property="og:description" content="{{ seoDescription or excerpt }}">
+  <meta property="og:url" content="{{ canonicalUrl or ('https://vevnit.com' + page.url) }}">
+  {% if featuredImage %}<meta property="og:image" content="{{ featuredImage }}">{% endif %}
+  <meta name="twitter:card" content="{% if featuredImage %}summary_large_image{% else %}summary{% endif %}">
+  <meta name="twitter:title" content="{{ seoTitle or title }}">
+  <meta name="twitter:description" content="{{ seoDescription or excerpt }}">
+  {% if featuredImage %}<meta name="twitter:image" content="{{ featuredImage }}">{% endif %}
+  <script type="application/ld+json">
+  {{
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": canonicalUrl or ("https://vevnit.com" + page.url)
+      },
+      "headline": title,
+      "description": seoDescription or excerpt,
+      "image": featuredImage,
+      "datePublished": page.date | date("%Y-%m-%d"),
+      "author": {
+        "@type": "Person",
+        "name": author or "Makinde"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Vevnit",
+        "url": "https://vevnit.com/"
+      }
+    } | dump | safe
+  }}
+  </script>
   <link rel="canonical" href="{{ canonicalUrl or ('https://vevnit.com' + page.url) }}">
   <link rel="icon" href="{{ '/favicon.svg' | url }}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
